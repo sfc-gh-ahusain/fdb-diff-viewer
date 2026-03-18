@@ -1,0 +1,10 @@
+[project]
+name = "fdb-diff-viewer"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "snowflake-connector-python>=3.3.0",
+    "streamlit[snowflake]>=1.35.0",
+    "requests>=2.31.0",
+    "pandas>=2.0.0",
+]

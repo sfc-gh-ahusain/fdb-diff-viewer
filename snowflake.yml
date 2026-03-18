@@ -1,0 +1,8 @@
+definition_version: 1
+streamlit:
+  name: FDB_DIFF_VIEWER
+  stage: streamlit
+  query_warehouse: ANALYST_WH
+  main_file: streamlit_app.py
+  additional_source_files:
+    - pyproject.toml
