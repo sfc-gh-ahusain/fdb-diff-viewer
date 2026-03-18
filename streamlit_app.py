@@ -71,7 +71,7 @@ def build_rows(commits: list, owner_repo: str, token: str) -> list[dict]:
     return rows
 
 
-for key, default in [("repo", ""), ("base", ""), ("head", ""), ("mode", "Branches"), ("has_results", False), ("saved_token", "")]:
+for key, default in [("repo", ""), ("base", ""), ("head", ""), ("mode", "Branches"), ("has_results", False), ("saved_token", ""), ("first_parent", False)]:
     st.session_state.setdefault(key, default)
 
 with st.sidebar:
@@ -128,6 +128,12 @@ with st.sidebar:
         head_input = st.text_input("Head tag", placeholder="v1.1.0  or  GitHub releases/tag URL",
                                    value=st.session_state.head)
 
+    first_parent = st.checkbox(
+        "First-parent only",
+        value=st.session_state.first_parent,
+        help="Show only commits on the direct ancestry chain, excluding commits merged in from other branches.",
+    )
+
     compare_clicked = st.button("Compare", type="primary", use_container_width=True, icon=":material/compare_arrows:")
 
 st.header("Commit diff", anchor=False)
@@ -137,6 +143,7 @@ if compare_clicked:
     st.session_state.base = base_input
     st.session_state.head = head_input
     st.session_state.mode = mode or "Branches"
+    st.session_state.first_parent = first_parent
     st.session_state.has_results = True
 
 if not st.session_state.has_results:
@@ -164,6 +171,16 @@ with st.spinner("Fetching commits…"):
         st.stop()
 
 commits = data.get("commits", [])
+
+if st.session_state.first_parent:
+    fp_shas = set()
+    for c in commits:
+        parents = c.get("parents", [])
+        if len(parents) <= 1:
+            fp_shas.add(c["sha"])
+        elif parents and parents[0]["sha"] in fp_shas:
+            fp_shas.add(c["sha"])
+    commits = [c for c in commits if c["sha"] in fp_shas]
 status = data.get("status", "")
 ahead_by = data.get("ahead_by", 0)
 behind_by = data.get("behind_by", 0)
